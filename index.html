@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgroLink — Gestión de Prácticas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green-50: #EAF3DE;
+    --green-100: #C0DD97;
+    --green-200: #97C459;
+    --green-600: #3B6D11;
+    --green-800: #27500A;
+    --green-900: #173404;
+    --amber-50: #FAEEDA;
+    --amber-400: #BA7517;
+    --amber-800: #633806;
+    --teal-50: #E1F5EE;
+    --teal-600: #0F6E56;
+    --teal-800: #085041;
+    --gray-50: #F1EFE8;
+    --gray-100: #D3D1C7;
+    --gray-200: #B4B2A9;
+    --gray-600: #5F5E5A;
+    --gray-800: #444441;
+    --blue-50: #E6F1FB;
+    --blue-600: #185FA5;
+    --blue-800: #0C447C;
+    --red-50: #FCEBEB;
+    --red-600: #A32D2D;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    background: #f5f4f0;
+    color: #2C2C2A;
+    min-height: 100vh;
+  }
+
+  /* NAV */
+  nav {
+    background: var(--green-800);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    height: 56px;
+    gap: 2rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .nav-brand {
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .nav-brand i { font-size: 20px; color: var(--green-100); }
+  .nav-links {
+    display: flex;
+    gap: 4px;
+    flex: 1;
+  }
+  .nav-link {
+    color: rgba(255,255,255,0.65);
+    font-size: 13px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .nav-link:hover { background: rgba(255,255,255,0.1); color: #fff; }
+  .nav-link.active { background: rgba(255,255,255,0.15); color: #fff; font-weight: 500; }
+  .nav-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: rgba(255,255,255,0.8);
+    font-size: 13px;
+  }
+  .avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--green-600);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--green-50);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  /* SCREENS */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* PAGE LAYOUT */
+  .page { max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem; }
+  .page-header {
+    margin-bottom: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .page-title { font-size: 20px; font-weight: 600; color: #2C2C2A; }
+  .page-subtitle { font-size: 13px; color: var(--gray-600); margin-top: 3px; }
+
+  /* CARDS */
+  .card {
+    background: #fff;
+    border: 0.5px solid var(--gray-100);
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gray-600);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 0.5px solid var(--gray-100);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title i { color: var(--green-600); font-size: 16px; }
+
+  /* FORMS */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+  .form-full { grid-column: 1 / -1; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 12px; font-weight: 500; color: var(--gray-600); }
+  .field input, .field select, .field textarea {
+    border: 0.5px solid var(--gray-200);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-family: 'Inter', sans-serif;
+    background: #fff;
+    color: #2C2C2A;
+    outline: none;
+    transition: border-color 0.15s;
+    width: 100%;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    border-color: var(--green-600);
+    box-shadow: 0 0 0 3px rgba(59,109,17,0.08);
+  }
+  .field textarea { resize: vertical; min-height: 80px; }
+
+  /* CHECKBOX GROUP */
+  .check-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .check-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    cursor: pointer;
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 0.5px solid var(--gray-100);
+  }
+  .check-item:hover { background: var(--green-50); }
+  .check-item input[type=checkbox] { accent-color: var(--green-600); width: 14px; height: 14px; }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 0.5px solid transparent;
+    transition: all 0.15s;
+    font-family: 'Inter', sans-serif;
+  }
+  .btn-primary {
+    background: var(--green-800);
+    color: #fff;
+    border-color: var(--green-800);
+  }
+  .btn-primary:hover { background: var(--green-900); }
+  .btn-secondary {
+    background: #fff;
+    color: var(--gray-800);
+    border-color: var(--gray-200);
+  }
+  .btn-secondary:hover { background: var(--gray-50); }
+  .btn-outline {
+    background: transparent;
+    color: var(--green-800);
+    border-color: var(--green-600);
+  }
+  .btn-outline:hover { background: var(--green-50); }
+  .btn-danger {
+    background: var(--red-50);
+    color: var(--red-600);
+    border-color: var(--red-600);
+  }
+  .btn-row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 1rem; }
+
+  /* BADGES */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .badge-green { background: var(--green-50); color: var(--green-800); }
+  .badge-amber { background: var(--amber-50); color: var(--amber-800); }
+  .badge-blue { background: var(--blue-50); color: var(--blue-800); }
+  .badge-gray { background: var(--gray-50); color: var(--gray-800); }
+  .badge-teal { background: var(--teal-50); color: var(--teal-800); }
+  .badge-red { background: var(--red-50); color: var(--red-600); }
+
+  /* TABLES */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--gray-600);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 8px 12px;
+    border-bottom: 0.5px solid var(--gray-100);
+    background: var(--gray-50);
+  }
+  tbody td {
+    padding: 10px 12px;
+    border-bottom: 0.5px solid var(--gray-100);
+    color: #2C2C2A;
+    vertical-align: middle;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: var(--gray-50); }
+
+  /* STAT CARDS */
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 1.5rem; }
+  .stat-card {
+    background: #fff;
+    border: 0.5px solid var(--gray-100);
+    border-radius: 10px;
+    padding: 1rem;
+  }
+  .stat-label { font-size: 11px; color: var(--gray-600); font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; }
+  .stat-value { font-size: 26px; font-weight: 600; color: #2C2C2A; margin-top: 4px; line-height: 1; }
+  .stat-sub { font-size: 11px; color: var(--gray-600); margin-top: 4px; }
+  .stat-icon { font-size: 20px; color: var(--green-600); margin-bottom: 8px; }
+
+  /* DIVIDER */
+  .divider { border: none; border-top: 0.5px solid var(--gray-100); margin: 1rem 0; }
+
+  /* RATING */
+  .rating-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .rating-label { font-size: 13px; color: var(--gray-600); width: 180px; flex-shrink: 0; }
+  .stars { display: flex; gap: 4px; }
+  .star { font-size: 18px; cursor: pointer; color: var(--gray-200); transition: color 0.1s; }
+  .star.on { color: #E89F1A; }
+
+  /* PROGRESS BAR */
+  .progress-bar {
+    height: 6px;
+    background: var(--gray-100);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: var(--green-600);
+    transition: width 0.4s;
+  }
+
+  /* LOGIN SCREEN */
+  .login-bg {
+    min-height: calc(100vh - 56px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--green-800) 0%, var(--green-900) 60%, #0a2004 100%);
+    padding: 2rem;
+  }
+  .login-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 2.5rem;
+    width: 380px;
+    max-width: 100%;
+  }
+  .login-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+  .login-logo-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    background: var(--green-50);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .login-logo-icon i { font-size: 22px; color: var(--green-800); }
+  .login-title { font-size: 18px; font-weight: 600; color: #2C2C2A; }
+  .login-sub { font-size: 12px; color: var(--gray-600); }
+  .login-heading { font-size: 15px; font-weight: 600; color: #2C2C2A; margin-bottom: 4px; }
+  .login-desc { font-size: 12px; color: var(--gray-600); margin-bottom: 1.5rem; }
+  .role-tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 1.5rem; }
+  .role-tab {
+    padding: 8px 6px;
+    border: 0.5px solid var(--gray-200);
+    border-radius: 8px;
+    text-align: center;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--gray-600);
+    transition: all 0.15s;
+  }
+  .role-tab:hover { border-color: var(--green-600); color: var(--green-800); }
+  .role-tab.active { border-color: var(--green-600); background: var(--green-50); color: var(--green-800); }
+  .role-tab i { display: block; font-size: 18px; margin-bottom: 4px; }
+
+  /* ASSIGN MODAL STYLE (inline) */
+  .assign-panel {
+    background: var(--green-50);
+    border: 0.5px solid var(--green-100);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    margin-top: 0.5rem;
+  }
+  .assign-panel .form-grid { grid-template-columns: 1fr 1fr 1fr; }
+
+  /* SECTION LABEL */
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--gray-600);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* TIMELINE */
+  .timeline { position: relative; padding-left: 20px; }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 6px; top: 6px; bottom: 6px;
+    width: 1px;
+    background: var(--gray-100);
+  }
+  .tl-item { position: relative; margin-bottom: 1rem; }
+  .tl-dot {
+    position: absolute;
+    left: -17px; top: 3px;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--green-600);
+    border: 2px solid #fff;
+  }
+  .tl-dot.pending { background: var(--gray-200); }
+  .tl-date { font-size: 11px; color: var(--gray-600); margin-bottom: 2px; }
+  .tl-text { font-size: 13px; color: #2C2C2A; }
+
+  /* ALERT */
+  .alert {
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 1rem;
+  }
+  .alert-info { background: var(--blue-50); color: var(--blue-800); border: 0.5px solid #B5D4F4; }
+  .alert i { font-size: 16px; margin-top: 1px; flex-shrink: 0; }
+
+  /* NAV badge counter */
+  .nav-badge {
+    background: #E24B4A;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 5px;
+    border-radius: 10px;
+    line-height: 1.4;
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand" onclick="showScreen('login')">
+    <i class="ti ti-plant-2" aria-hidden="true"></i>
+    AgroLink
+  </div>
+  <div class="nav-links" id="mainNav">
+    <div class="nav-link" onclick="showScreen('oferta')" id="nav-oferta">
+      <i class="ti ti-school" aria-hidden="true"></i> Practicante
+    </div>
+    <div class="nav-link" onclick="showScreen('empresa')" id="nav-empresa">
+      <i class="ti ti-building-factory-2" aria-hidden="true"></i> Empresa
+    </div>
+    <div class="nav-link" onclick="showScreen('seguimiento')" id="nav-seguimiento">
+      <i class="ti ti-activity" aria-hidden="true"></i> Seguimiento
+    </div>
+    <div class="nav-link" onclick="showScreen('escuela')" id="nav-escuela">
+      <i class="ti ti-adjustments-horizontal" aria-hidden="true"></i> Gestión escuela
+      <span class="nav-badge">3</span>
+    </div>
+  </div>
+  <div class="nav-user">
+    <div class="avatar">MA</div>
+    <span>M. Araya</span>
+  </div>
+</nav>
+
+<!-- ======== SCREEN 1: LOGIN ======== -->
+<div id="screen-login" class="screen active">
+  <div class="login-bg">
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="login-logo-icon"><i class="ti ti-plant-2" aria-hidden="true"></i></div>
+        <div>
+          <div class="login-title">AgroLink</div>
+          <div class="login-sub">Plataforma de prácticas agrícolas</div>
+        </div>
+      </div>
+
+      <div class="login-heading">Ingresar al sistema</div>
+      <div class="login-desc">Selecciona tu perfil de acceso</div>
+
+      <div class="role-tabs">
+        <div class="role-tab active" onclick="selectRole(this)">
+          <i class="ti ti-school" aria-hidden="true"></i>
+          Escuela
+        </div>
+        <div class="role-tab" onclick="selectRole(this)">
+          <i class="ti ti-user-check" aria-hidden="true"></i>
+          Estudiante
+        </div>
+        <div class="role-tab" onclick="selectRole(this)">
+          <i class="ti ti-building-factory-2" aria-hidden="true"></i>
+          Empresa
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom: 12px;">
+        <label>Correo electrónico</label>
+        <input type="email" placeholder="nombre@escuela.cl" value="m.araya@escuelaagricola.cl">
+      </div>
+      <div class="field" style="margin-bottom: 1.5rem;">
+        <label>Contraseña</label>
+        <input type="password" value="••••••••">
+      </div>
+      <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="showScreen('escuela')">
+        <i class="ti ti-login" aria-hidden="true"></i>
+        Entrar al sistema
+      </button>
+      <p style="text-align:center; font-size:11px; color:var(--gray-600); margin-top:1.2rem; cursor:pointer;">
+        ¿Olvidaste tu contraseña?
+      </p>
+
+      <div style="border-top:0.5px solid var(--gray-100); margin-top:1.5rem; padding-top:1rem;">
+        <p style="font-size:11px; color:var(--gray-600); margin-bottom:8px; font-weight:500;">Acceso rápido de demostración</p>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-secondary" style="font-size:11px; padding:5px 10px;" onclick="showScreen('oferta')">Estudiante</button>
+          <button class="btn btn-secondary" style="font-size:11px; padding:5px 10px;" onclick="showScreen('empresa')">Empresa</button>
+          <button class="btn btn-secondary" style="font-size:11px; padding:5px 10px;" onclick="showScreen('seguimiento')">Seguimiento</button>
+          <button class="btn btn-secondary" style="font-size:11px; padding:5px 10px;" onclick="showScreen('escuela')">Escuela</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======== SCREEN 2: OFERTA PRACTICANTE ======== -->
+<div id="screen-oferta" class="screen">
+  <div class="page">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Ficha del practicante</div>
+        <div class="page-subtitle">Registro de información del estudiante disponible para práctica</div>
+      </div>
+      <button class="btn btn-primary"><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar ficha</button>
+    </div>
+
+    <!-- Datos personales -->
+    <div class="card">
+      <div class="card-title"><i class="ti ti-user" aria-hidden="true"></i> Datos personales</div>
+      <div class="form-grid">
+        <div class="field"><label>Nombre</label><input type="text" value="Camila"></div>
+        <div class="field"><label>Apellidos</label><input type="text" value="Torres Vega"></div>
+        <div class="field"><label>RUT</label><input type="text" value="21.345.678-9"></div>
+        <div class="field"><label>Fecha de nacimiento</label><input type="date" value="2004-08-15"></div>
+        <div class="field"><label>Correo electrónico</label><input type="email" value="camila.torres@alumno.cl"></div>
+        <div class="field"><label>Teléfono</label><input type="text" value="+56 9 8712 3456"></div>
+        <div class="field form-full"><label>Dirección</label><input type="text" value="Av. Los Peumos 1240, Ovalle, Coquimbo"></div>
+      </div>
+    </div>
+
+    <!-- Formación académica -->
+    <div class="card">
+      <div class="card-title"><i class="ti ti-certificate" aria-hidden="true"></i> Formación académica</div>
+      <div class="form-grid">
+        <div class="field"><label>Escuela / institución</label>
+          <select>
+            <option>Liceo Agrícola El Palqui</option>
+            <option>Escuela Agrícola de Combarbalá</option>
+            <option>Liceo Agropecuario Los Vilos</option>
+          </select>
+        </div>
+        <div class="field"><label>Carrera / especialidad</label>
+          <select>
+            <option>Técnico Agrícola</option>
+            <option>Gestión Agroindustrial</option>
+            <option>Producción Animal</option>
+          </select>
+        </div>
+        <div class="field"><label>Año de egreso esperado</label><input type="number" value="2025"></div>
+        <div class="field"><label>Promedio académico</label><input type="number" step="0.1" min="1" max="7" value="5.8"></div>
+        <div class="field form-full"><label>Observaciones académicas</label>
+          <textarea>Alumna destacada en módulos de horticultura y riego tecnificado. Participó en proyecto INIA 2024.</textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Disponibilidad y preferencias -->
+    <div class="card">
+      <div class="card-title"><i class="ti ti-calendar-event" aria-hidden="true"></i> Disponibilidad</div>
+      <div class="form-grid">
+        <div class="field"><label>Fecha disponible desde</label><input type="date" value="2025-01-06"></div>
+        <div class="field"><label>Duración esperada (semanas)</label><input type="number" value="8"></div>
+        <div class="field"><label>Jornada preferida</label>
+          <select>
+            <option>Completa (lunes a viernes)</option>
+            <option>Mañana</option>
+            <option>Tarde</option>
+          </select>
+        </div>
+        <div class="field"><label>Modalidad</label>
+          <select>
+            <option>Presencial</option>
+            <option>Híbrida</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Habilidades -->
+    <div class="card">
+      <div class="card-title"><i class="ti ti-tool" aria-hidden="true"></i> Habilidades y competencias</div>
+      <div class="section-label" style="margin-bottom:10px;">Área de competencia (selecciona las que apliquen)</div>
+      <div class="check-group">
+        <label class="check-item"><input type="checkbox" checked> Riego tecnificado</label>
+        <label class="check-item"><input type="checkbox" checked> Horticultura</label>
+        <label class="check-item"><input type="checkbox"> Fruticultura</label>
+        <label class="check-item"><input type="checkbox" checked> Producción orgánica</label>
+        <label class="check-item"><input type="checkbox"> Ganadería bovina</label>
+        <label class="check-item"><input type="checkbox"> Avicultura</label>
+        <label class="check-item"><input type="checkbox" checked> Manejo de invernaderos</label>
+        <label class="check-item"><input type="checkbox"> Maquinaria agrícola</label>
+        <label class="check-item"><input type="checkbox"> Sanidad vegetal</label>
+        <label class="check-item"><input type="checkbox"> Agroindustria</label>
+      </div>
+      <hr class="divider">
+      <div class="field"><label>Otras habilidades o experiencias previas</label>
+        <textarea placeholder="Ej: manejo de software de gestión agrícola, licencia de conducir clase B, inglés básico…">Conocimiento básico de Excel. Participó como monitora en taller de lombricultura comunitaria 2023.</textarea>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="showScreen('login')">Cancelar</button>
+      <button class="btn btn-primary"><i class="ti ti-send" aria-hidden="true"></i> Publicar oferta</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======== SCREEN 3: EMPRESA ======== -->
+<div id="screen-empresa" class="screen">
+  <div class="page">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Solicitud de práctica — Empresa</div>
+        <div class="page-subtitle">Registro de datos de la empresa y requerimiento del practicante</div>
+      </div>
+      <button class="btn btn-primary"><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar solicitud</button>
+    </div>
+
+    <!-- Datos empresa -->
+    <div class="card">
+      <div class="card-title"><i class="ti ti-building-factory-2" aria-hidden="true"></i> Datos de la empresa</div>
+      <div class="form-grid">
+        <div class="field"><label>Razón social</label><input type="text" value="Agrícola Los Nogales S.A."></div>
+        <div class="field"><label>RUT empresa</label><input type="text" value="76.234.567-3"></div>
+        <div class="field"><label>Rubro principal</label>
+          <select>
+            <option>Fruticultura</option>
+            <option>Horticultura</option>
+            <option>Ganadería</option>
+            <option>Agroindustria</option>
+          </select>
+        </div>
+        <div class="field"><label>Región</label>
+          <select>
+            <option>Coquimbo</option>
+            <option>Atacama</option>
+            <option>Valparaíso</option>
+            <option>O'Higgins</option>
+          </select>
+        </div>
+        <div class="field"><label>Comuna</label><input type="text" value="Monte Patria"></div>
+        <div class="field"><label>Dirección predial</label><input type="text" value="Camino El Palqui km 3, Sector Rapel"></div>
+      </div>
+    </div>
+
+    <!-- Contacto -->
+    <div class="card">
+      <div class="card-title"><i class="ti ti-address-book" aria-hidden="true"></i> Contacto responsable</div>
+      <div class="form-grid">
+        <div class="field"><label>Nombre del supervisor</label><input type="text" value="Roberto Camus Pizarro"></div>
+        <div class="field"><label>Cargo</label><input type="text" value="Jefe de producción"></div>
+        <div class="field"><label>Correo electrónico</label><input type="email" value="r.camus@nogalesagri.cl"></div>
+        <div class="field"><label>Teléfono</label><input type="text" value="+56 9 7234 5678"></div>
+      </div>
+    </div>
+
+    <!-- Requerimiento de práctica -->
+    <div class="card">
+      <div class="card-title"><i class="ti ti-clipboard-list" aria-hidden="true"></i> Requerimiento de práctica</div>
+      <div class="form-grid">
+        <div class="field"><label>Nombre de la posición</label><input type="text" value="Apoyo en manejo de nogales y riego"></div>
+        <div class="field"><label>Número de practicantes requeridos</label><input type="number" value="2" min="1"></div>
+        <div class="field"><label>Fecha de inicio solicitada</label><input type="date" value="2025-01-13"></div>
+        <div class="field"><label>Duración (semanas)</label><input type="number" value="8"></div>
+        <div class="field"><label>Jornada</label>
+          <select>
+            <option>Completa (lunes a viernes)</option>
+            <option>Mañana</option>
+            <option>Tarde</option>
+          </select>
+        </div>
+        <div class="field"><label>Proporciona colación/traslado</label>
+          <select>
+            <option>Sí, ambos</option>
+            <option>Solo colación</option>
+            <option>Solo traslado</option>
+            <option>No</option>
+          </select>
+        </div>
+        <div class="field form-full">
+          <label>Descripción de actividades</label>
+          <textarea style="min-height: 100px;">— Apoyo en labores de poda y manejo de viguería en huerto de nogales (15 há)
+— Operación y monitoreo del sistema de riego por goteo
+— Registro de datos de producción y cuaderno de campo
+— Aplicación de fertilizantes y productos fitosanitarios bajo supervisión
+— Participación en cosecha y postcosecha (calibrado y embalaje)</textarea>
+        </div>
+        <div class="field form-full">
+          <label>Conocimientos o capacidades esperadas del practicante</label>
+          <div class="check-group" style="margin-bottom:12px;">
+            <label class="check-item"><input type="checkbox" checked> Riego tecnificado</label>
+            <label class="check-item"><input type="checkbox" checked> Fruticultura</label>
+            <label class="check-item"><input type="checkbox"> Manejo de maquinaria</label>
+            <label class="check-item"><input type="checkbox" checked> Sanidad vegetal</label>
+            <label class="check-item"><input type="checkbox"> Agroindustria</label>
+            <label class="check-item"><input type="checkbox" checked> Producción orgánica</label>
+          </div>
+        </div>
+        <div class="field form-full">
+          <label>Requisitos adicionales (opcional)</label>
+          <textarea placeholder="Ej: licencia de conducir, experiencia con cultivos específicos…">Preferible con experiencia o conocimiento en fruticultura de exportación. Disponibilidad para trabajar en terreno en condiciones climáticas variadas.</textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="showScreen('login')">Cancelar</button>
+      <button class="btn btn-primary"><i class="ti ti-send" aria-hidden="true"></i> Enviar solicitud a escuela</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======== SCREEN 4: SEGUIMIENTO ======== -->
+<div id="screen-seguimiento" class="screen">
+  <div class="page">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Seguimiento de práctica</div>
+        <div class="page-subtitle">Camila Torres Vega · Agrícola Los Nogales S.A. · ene 13 – mar 7, 2025</div>
+      </div>
+      <span class="badge badge-green" style="font-size:12px; padding:5px 12px;"><i class="ti ti-circle-filled" style="font-size:8px;"></i> En curso</span>
+    </div>
+
+    <!-- Progreso general -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon"><i class="ti ti-calendar-check" aria-hidden="true"></i></div>
+        <div class="stat-label">Semanas transcurridas</div>
+        <div class="stat-value">5</div>
+        <div class="stat-sub">de 8 semanas totales</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon"><i class="ti ti-clock-hour-4" aria-hidden="true"></i></div>
+        <div class="stat-label">Horas registradas</div>
+        <div class="stat-value">196</div>
+        <div class="stat-sub">de 320 hrs requeridas</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon"><i class="ti ti-file-check" aria-hidden="true"></i></div>
+        <div class="stat-label">Informes entregados</div>
+        <div class="stat-value">2</div>
+        <div class="stat-sub">de 3 parciales</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon"><i class="ti ti-star" aria-hidden="true"></i></div>
+        <div class="stat-label">Nota parcial</div>
+        <div class="stat-value">5.8</div>
+        <div class="stat-sub">promedio evaluaciones</div>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+
+      <!-- Avance y bitácora -->
+      <div>
+        <div class="card" style="margin-bottom:1rem;">
+          <div class="card-title"><i class="ti ti-chart-line" aria-hidden="true"></i> Avance por competencia</div>
+          <div id="competencias">
+            <div style="margin-bottom:12px;">
+              <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:5px;">
+                <span>Riego tecnificado</span>
+                <span style="color:var(--green-800); font-weight:500;">80%</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:80%"></div></div>
+            </div>
+            <div style="margin-bottom:12px;">
+              <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:5px;">
+                <span>Fruticultura (nogales)</span>
+                <span style="color:var(--green-800); font-weight:500;">70%</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:70%"></div></div>
+            </div>
+            <div style="margin-bottom:12px;">
+              <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:5px;">
+                <span>Sanidad vegetal</span>
+                <span style="color:var(--green-800); font-weight:500;">55%</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:55%"></div></div>
+            </div>
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:5px;">
+                <span>Postcosecha y embalaje</span>
+                <span style="color:var(--amber-400); font-weight:500;">35%</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:35%; background:var(--amber-400);"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Registro de actividades -->
+        <div class="card">
+          <div class="card-title"><i class="ti ti-notebook" aria-hidden="true"></i> Bitácora de actividades</div>
+          <div class="timeline">
+            <div class="tl-item">
+              <div class="tl-dot"></div>
+              <div class="tl-date">14 feb 2025</div>
+              <div class="tl-text">Participación en aplicación de poda de formación, sector 3. Supervisada por R. Camus.</div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot"></div>
+              <div class="tl-date">11 feb 2025</div>
+              <div class="tl-text">Monitoreo del sistema de riego por goteo y reporte de fallas en cinta sector 2.</div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot"></div>
+              <div class="tl-date">5 feb 2025</div>
+              <div class="tl-text">Registro en cuaderno de campo: cálculo de dosis de fertilizante y llenado de planilla.</div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot pending"></div>
+              <div class="tl-date">28 feb 2025 — Pendiente</div>
+              <div class="tl-text">Entrega 3er informe parcial al docente supervisor.</div>
+            </div>
+          </div>
+          <hr class="divider">
+          <div class="field">
+            <label>Agregar nueva actividad</label>
+            <textarea placeholder="Describe la actividad realizada…" style="min-height:60px;"></textarea>
+          </div>
+          <div class="btn-row" style="margin-top:8px;">
+            <button class="btn btn-primary" style="font-size:12px; padding:6px 14px;"><i class="ti ti-plus" aria-hidden="true"></i> Agregar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Evaluación -->
+      <div>
+        <div class="card" style="margin-bottom:1rem;">
+          <div class="card-title"><i class="ti ti-star-half" aria-hidden="true"></i> Evaluación del supervisor</div>
+          <p style="font-size:12px; color:var(--gray-600); margin-bottom:1rem;">Roberto Camus Pizarro · Jefe de producción</p>
+
+          <div class="rating-row">
+            <div class="rating-label">Puntualidad y asistencia</div>
+            <div class="stars" data-val="5">
+              <span class="star on ti ti-star" aria-hidden="true"></span>
+              <span class="star on ti ti-star" aria-hidden="true"></span>
+              <span class="star on ti ti-star" aria-hidden="true"></span>
+              <span class="star on ti ti-star" aria-hidden="true"></span>
+              <span class="star on ti ti-star" aria-hidden="true"></span>
+            </div>
+            <span style="font-size:12px; font-weight:600; margin-left:6px; color:var(--green-800);">5</span>
+          </div>
+          <div class="rating-row">
+            <div class="rating-label">Iniciativa y actitud</div>
+            <div class="stars" data-val="4">
+              <span class="star on ti ti-star" aria-hidden="true"></span>
+              <span class="star on ti ti-star" aria-hidden="true"></span>
+              <span class="star on ti ti-star" aria-hidden="true"></span>
+              <span class="star on ti ti-star" aria-hidden="true"></span>
+              <span class="star ti ti-star" aria-hidden="true"></span>
+            </div>
+            <span style="font-size:12px; font-weight:600; margin-left:6px; color:var(--green-800);">4</span>
+          </div>
+          <div class="rating-row">
+            <div class="rating-label">Aplicación de conocimientos</div>
+            <div class="stars" data-val="4">
+              <span class="star on ti ti-star" aria-hidden="true"></span>
+              <span class="star on ti ti-star" aria-hidden="true"></span>
+              <span class="star on ti ti-star" aria-hidden="true"></span>
+              <span class="star on ti ti-star" aria-hidden="true"></span>
+              <span class="star ti ti-star" aria-hidden="true"></span>
+            </div>
+            <span style="font-size:12px; font-weight:600; margin-left:6px; color:var(--green-800);">4</span>
+          </div>
+          <div class="rating-row">
+            <div class="rating-label">Trabajo en equipo</div>
+            <div class="stars" data-val="5">
+              <span class="star on ti ti-star" aria-hidden="true"></span>
+              <span class="star on ti ti-star" aria-hidden="true"></span>
+              <span class="star on ti ti-star" aria-hidden="true"></span>
+              <span class="star on ti ti-star" aria-hidden="true"></span>
+              <span class="star on ti ti-star" aria-hidden="true"></span>
+            </div>
+            <span style="font-size:12px; font-weight:600; margin-left:6px; color:var(--green-800);">5</span>
+          </div>
+          <div class="rating-row">
+            <div class="rating-label">Calidad del trabajo</div>
+            <div class="stars" data-val="4">
+              <span class="star on ti ti-star" aria-hidden="true"></span>
+              <span class="star on ti ti-star" aria-hidden="true"></span>
+              <span class="star on ti ti-star" aria-hidden="true"></span>
+              <span class="star on ti ti-star" aria-hidden="true"></span>
+              <span class="star ti ti-star" aria-hidden="true"></span>
+            </div>
+            <span style="font-size:12px; font-weight:600; margin-left:6px; color:var(--green-800);">4</span>
+          </div>
+
+          <hr class="divider">
+          <div class="field">
+            <label>Observaciones del supervisor</label>
+            <textarea>Camila demuestra excelente disposición y aprende rápidamente. Se recomienda reforzar la parte de sanidad vegetal para la etapa de postcosecha.</textarea>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" style="font-size:12px; padding:6px 14px;"><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar evaluación</button>
+          </div>
+        </div>
+
+        <!-- Evaluación docente -->
+        <div class="card">
+          <div class="card-title"><i class="ti ti-school" aria-hidden="true"></i> Evaluación del docente supervisor</div>
+          <p style="font-size:12px; color:var(--gray-600); margin-bottom:1rem;">Prof. Marcela Araya · Escuela Agrícola El Palqui</p>
+          <div class="field" style="margin-bottom:12px;">
+            <label>Informe de visita (2a visita — 6 feb 2025)</label>
+            <textarea>Se verificó integración de la practicante en el equipo de campo. Las condiciones del predio son adecuadas. Se observó trabajo en riego y llenado de bitácora. Practicante muestra buena actitud frente a la tarea asignada.</textarea>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Nota visita</label><input type="number" step="0.1" min="1" max="7" value="5.7"></div>
+            <div class="field"><label>Nota informe parcial</label><input type="number" step="0.1" min="1" max="7" value="5.9"></div>
+          </div>
+          <div class="btn-row" style="margin-top:12px;">
+            <button class="btn btn-outline" style="font-size:12px; padding:6px 14px;"><i class="ti ti-plus" aria-hidden="true"></i> Agregar visita</button>
+            <button class="btn btn-primary" style="font-size:12px; padding:6px 14px;"><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======== SCREEN 5: GESTIÓN ESCUELA ======== -->
+<div id="screen-escuela" class="screen">
+  <div class="page">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Gestión de prácticas — Escuela</div>
+        <div class="page-subtitle">Liceo Agrícola El Palqui · Temporada 2025</div>
+      </div>
+      <button class="btn btn-primary"><i class="ti ti-file-export" aria-hidden="true"></i> Exportar reporte</button>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon"><i class="ti ti-users" aria-hidden="true"></i></div>
+        <div class="stat-label">Practicantes disponibles</div>
+        <div class="stat-value">12</div>
+        <div class="stat-sub">sin asignar aún</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon"><i class="ti ti-building-factory-2" aria-hidden="true"></i></div>
+        <div class="stat-label">Solicitudes empresas</div>
+        <div class="stat-value">9</div>
+        <div class="stat-sub">3 sin cubrir</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon"><i class="ti ti-activity" aria-hidden="true"></i></div>
+        <div class="stat-label">En seguimiento activo</div>
+        <div class="stat-value">6</div>
+        <div class="stat-sub">prácticas en curso</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon"><i class="ti ti-circle-check" aria-hidden="true"></i></div>
+        <div class="stat-label">Finalizadas</div>
+        <div class="stat-value">4</div>
+        <div class="stat-sub">temporada 2025</div>
+      </div>
+    </div>
+
+    <!-- Solicitudes pendientes de asignar -->
+    <div class="card">
+      <div class="card-title"><i class="ti ti-clock" aria-hidden="true"></i> Solicitudes pendientes de asignación
+        <span class="badge badge-amber" style="margin-left:auto;">3 pendientes</span>
+      </div>
+
+      <div class="alert alert-info">
+        <i class="ti ti-info-circle" aria-hidden="true"></i>
+        <span>Para asignar un practicante, selecciona la empresa y elige el/la estudiante disponible. Luego fija fechas y activa el seguimiento.</span>
+      </div>
+
+      <!-- Solicitud 1 -->
+      <div style="border: 0.5px solid var(--gray-100); border-radius: 10px; padding: 1rem; margin-bottom: 10px;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px;">
+          <div>
+            <span style="font-weight:600; font-size:14px;">Agrícola Los Nogales S.A.</span>
+            <span class="badge badge-amber" style="margin-left:8px;">Sin asignar</span>
+          </div>
+          <span style="font-size:12px; color:var(--gray-600);">Monte Patria · 2 cupos</span>
+        </div>
+        <p style="font-size:12px; color:var(--gray-600); margin-bottom:10px;">
+          <i class="ti ti-tool" style="font-size:13px; vertical-align:-2px;" aria-hidden="true"></i>
+          Apoyo en manejo de nogales y riego · 8 semanas · Inicio: 13 ene 2025
+        </p>
+        <div class="assign-panel">
+          <div class="section-label" style="margin-bottom:8px;"><i class="ti ti-user-plus" aria-hidden="true"></i> Asignar practicante</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:10px; align-items:end;">
+            <div class="field">
+              <label>Practicante</label>
+              <select>
+                <option>Camila Torres Vega</option>
+                <option>José Rojas Díaz</option>
+                <option>Ana Morales Pérez</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Fecha inicio</label>
+              <input type="date" value="2025-01-13">
+            </div>
+            <div class="field">
+              <label>Fecha término</label>
+              <input type="date" value="2025-03-07">
+            </div>
+            <div class="field">
+              <label>Docente supervisor</label>
+              <select>
+                <option>Prof. M. Araya</option>
+                <option>Prof. R. Fuentes</option>
+              </select>
+            </div>
+          </div>
+          <div class="btn-row" style="margin-top:10px;">
+            <button class="btn btn-primary" style="font-size:12px; padding:6px 14px;" onclick="activarSeguimiento(this)">
+              <i class="ti ti-rocket" aria-hidden="true"></i> Confirmar y activar seguimiento
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Solicitud 2 -->
+      <div style="border: 0.5px solid var(--gray-100); border-radius: 10px; padding: 1rem; margin-bottom: 10px;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px;">
+          <div>
+            <span style="font-weight:600; font-size:14px;">Viñedos del Limarí Ltda.</span>
+            <span class="badge badge-amber" style="margin-left:8px;">Sin asignar</span>
+          </div>
+          <span style="font-size:12px; color:var(--gray-600);">Ovalle · 1 cupo</span>
+        </div>
+        <p style="font-size:12px; color:var(--gray-600); margin-bottom:10px;">
+          <i class="ti ti-tool" style="font-size:13px; vertical-align:-2px;" aria-hidden="true"></i>
+          Apoyo en viticultura y bodega · 6 semanas · Inicio: 20 ene 2025
+        </p>
+        <div class="assign-panel">
+          <div class="section-label" style="margin-bottom:8px;"><i class="ti ti-user-plus" aria-hidden="true"></i> Asignar practicante</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:10px; align-items:end;">
+            <div class="field">
+              <label>Practicante</label>
+              <select>
+                <option>José Rojas Díaz</option>
+                <option>Ana Morales Pérez</option>
+                <option>Luis Vera Fuentes</option>
+              </select>
+            </div>
+            <div class="field"><label>Fecha inicio</label><input type="date" value="2025-01-20"></div>
+            <div class="field"><label>Fecha término</label><input type="date" value="2025-03-03"></div>
+            <div class="field"><label>Docente supervisor</label>
+              <select><option>Prof. R. Fuentes</option><option>Prof. M. Araya</option></select>
+            </div>
+          </div>
+          <div class="btn-row" style="margin-top:10px;">
+            <button class="btn btn-primary" style="font-size:12px; padding:6px 14px;" onclick="activarSeguimiento(this)">
+              <i class="ti ti-rocket" aria-hidden="true"></i> Confirmar y activar seguimiento
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Solicitud 3 -->
+      <div style="border: 0.5px solid var(--gray-100); border-radius: 10px; padding: 1rem;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px;">
+          <div>
+            <span style="font-weight:600; font-size:14px;">Apícola Valle Central SpA</span>
+            <span class="badge badge-amber" style="margin-left:8px;">Sin asignar</span>
+          </div>
+          <span style="font-size:12px; color:var(--gray-600);">Combarbalá · 1 cupo</span>
+        </div>
+        <p style="font-size:12px; color:var(--gray-600); margin-bottom:10px;">
+          <i class="ti ti-tool" style="font-size:13px; vertical-align:-2px;" aria-hidden="true"></i>
+          Manejo de colmenas y producción de miel · 8 semanas · Inicio: 27 ene 2025
+        </p>
+        <div class="assign-panel">
+          <div class="section-label" style="margin-bottom:8px;"><i class="ti ti-user-plus" aria-hidden="true"></i> Asignar practicante</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:10px; align-items:end;">
+            <div class="field">
+              <label>Practicante</label>
+              <select>
+                <option>Ana Morales Pérez</option>
+                <option>Luis Vera Fuentes</option>
+                <option>Pedro Soto Lara</option>
+              </select>
+            </div>
+            <div class="field"><label>Fecha inicio</label><input type="date" value="2025-01-27"></div>
+            <div class="field"><label>Fecha término</label><input type="date" value="2025-03-21"></div>
+            <div class="field"><label>Docente supervisor</label>
+              <select><option>Prof. M. Araya</option><option>Prof. R. Fuentes</option></select>
+            </div>
+          </div>
+          <div class="btn-row" style="margin-top:10px;">
+            <button class="btn btn-primary" style="font-size:12px; padding:6px 14px;" onclick="activarSeguimiento(this)">
+              <i class="ti ti-rocket" aria-hidden="true"></i> Confirmar y activar seguimiento
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Prácticas activas -->
+    <div class="card">
+      <div class="card-title"><i class="ti ti-activity" aria-hidden="true"></i> Prácticas en curso</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Estudiante</th>
+              <th>Empresa</th>
+              <th>Inicio</th>
+              <th>Término</th>
+              <th>Avance</th>
+              <th>Estado</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Camila Torres Vega</strong></td>
+              <td>Agrícola Los Nogales</td>
+              <td>13 ene 2025</td>
+              <td>7 mar 2025</td>
+              <td>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <div class="progress-bar" style="width:80px;"><div class="progress-fill" style="width:62%"></div></div>
+                  <span style="font-size:11px;">62%</span>
+                </div>
+              </td>
+              <td><span class="badge badge-green">En curso</span></td>
+              <td><button class="btn btn-secondary" style="font-size:11px; padding:4px 10px;" onclick="showScreen('seguimiento')"><i class="ti ti-eye" aria-hidden="true"></i> Ver</button></td>
+            </tr>
+            <tr>
+              <td><strong>José Rojas Díaz</strong></td>
+              <td>Frutales del Norte</td>
+              <td>20 ene 2025</td>
+              <td>14 mar 2025</td>
+              <td>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <div class="progress-bar" style="width:80px;"><div class="progress-fill" style="width:50%"></div></div>
+                  <span style="font-size:11px;">50%</span>
+                </div>
+              </td>
+              <td><span class="badge badge-green">En curso</span></td>
+              <td><button class="btn btn-secondary" style="font-size:11px; padding:4px 10px;"><i class="ti ti-eye" aria-hidden="true"></i> Ver</button></td>
+            </tr>
+            <tr>
+              <td><strong>Valentina Cruz Ibáñez</strong></td>
+              <td>Apícola Río Hurtado</td>
+              <td>6 ene 2025</td>
+              <td>28 feb 2025</td>
+              <td>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <div class="progress-bar" style="width:80px;"><div class="progress-fill" style="width:88%"></div></div>
+                  <span style="font-size:11px;">88%</span>
+                </div>
+              </td>
+              <td><span class="badge badge-teal">Por finalizar</span></td>
+              <td><button class="btn btn-secondary" style="font-size:11px; padding:4px 10px;"><i class="ti ti-eye" aria-hidden="true"></i> Ver</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Prácticas finalizadas -->
+    <div class="card">
+      <div class="card-title"><i class="ti ti-circle-check" aria-hidden="true"></i> Prácticas finalizadas</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Estudiante</th>
+              <th>Empresa</th>
+              <th>Período</th>
+              <th>Nota final</th>
+              <th>Estado</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Diego Leal Soto</strong></td>
+              <td>Agrícola El Tambo</td>
+              <td>oct – dic 2024</td>
+              <td><strong style="color:var(--green-800);">6.2</strong></td>
+              <td><span class="badge badge-gray">Finalizada</span></td>
+              <td><button class="btn btn-secondary" style="font-size:11px; padding:4px 10px;"><i class="ti ti-file-text" aria-hidden="true"></i> Acta</button></td>
+            </tr>
+            <tr>
+              <td><strong>Sofía Ramos Peña</strong></td>
+              <td>Viñedos del Limarí</td>
+              <td>oct – nov 2024</td>
+              <td><strong style="color:var(--green-800);">5.9</strong></td>
+              <td><span class="badge badge-gray">Finalizada</span></td>
+              <td><button class="btn btn-secondary" style="font-size:11px; padding:4px 10px;"><i class="ti ti-file-text" aria-hidden="true"></i> Acta</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  function showScreen(name) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-' + name).classList.add('active');
+
+    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+    const navEl = document.getElementById('nav-' + name);
+    if (navEl) navEl.classList.add('active');
+
+    window.scrollTo(0, 0);
+  }
+
+  function selectRole(el) {
+    document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  function activarSeguimiento(btn) {
+    const panel = btn.closest('[style*="border: 0.5px"]');
+    if (!panel) return;
+    const badge = panel.querySelector('.badge-amber');
+    if (badge) {
+      badge.className = 'badge badge-green';
+      badge.textContent = 'Asignada';
+    }
+    btn.innerHTML = '<i class="ti ti-check" aria-hidden="true"></i> Seguimiento activado';
+    btn.className = 'btn btn-secondary';
+    btn.style.color = 'var(--green-800)';
+    btn.disabled = true;
+  }
+
+  // Make stars interactive
+  document.querySelectorAll('.stars').forEach(row => {
+    const stars = row.querySelectorAll('.star');
+    stars.forEach((star, i) => {
+      star.addEventListener('click', () => {
+        stars.forEach((s, j) => s.classList.toggle('on', j <= i));
+        const valEl = row.nextElementSibling;
+        if (valEl) valEl.textContent = i + 1;
+      });
+    });
+  });
+</script>
+</body>
+</html>
